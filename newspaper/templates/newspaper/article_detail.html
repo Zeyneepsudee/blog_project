@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <title>{{ article.title }}</title>
+  <style>
+    :root {
+      --bg: #020617;
+      --card-bg: #020617;
+      --accent: #38bdf8;
+      --accent-soft: rgba(56,189,248,0.16);
+      --text: #e5e7eb;
+      --muted: #9ca3af;
+      --border: #1f2937;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; background: var(--bg); color: var(--text); }
+    .page { max-width: 1180px; margin: 0 auto; padding: 16px 18px 40px; }
+
+    .topbar { display:flex; justify-content:space-between; align-items:center; font-size:13px; color:var(--muted); margin-bottom:12px; }
+    .back-link { text-decoration:none; color:var(--muted); font-size:13px; padding:6px 12px; border-radius:999px; border:1px solid var(--border); background: rgba(15,23,42,0.9); }
+    .back-link:hover { border-color: rgba(56,189,248,0.7); color: var(--accent); }
+
+    .hero-image-wrapper { border-radius:18px; overflow:hidden; border:1px solid var(--border); margin-bottom:18px; box-shadow:0 18px 40px rgba(15,23,42,0.9); }
+    .hero-image { width:100%; max-height:360px; object-fit:cover; display:block; }
+    .hero-placeholder { width:100%; height:260px; background: radial-gradient(circle at 20% 0%, #38bdf8 0, transparent 55%),
+                                        radial-gradient(circle at 90% 40%, #22c55e 0, transparent 55%),
+                                        radial-gradient(circle at 10% 90%, #f97316 0, transparent 50%); }
+
+    .layout { display:grid; grid-template-columns:minmax(0, 2.2fr) minmax(0, 1fr); gap:22px; }
+
+    .article-card { background:var(--card-bg); border-radius:18px; border:1px solid var(--border); padding:18px 20px 20px; box-shadow:0 16px 36px rgba(15,23,42,0.9); margin-bottom:16px; }
+    .article-category { display:inline-block; font-size:11px; text-transform:uppercase; letter-spacing:.14em; padding:4px 10px; border-radius:999px; background:var(--accent-soft); color:var(--accent); margin-bottom:10px; }
+    .article-title { font-size:24px; font-weight:600; margin-bottom:8px; }
+    .article-meta { font-size:13px; color:var(--muted); margin-bottom:8px; }
+    .article-meta span + span::before { content:"•"; margin:0 6px; color:#4b5563; }
+
+    /* aksiyon butonları */
+    .actions { display:flex; gap:10px; margin: 10px 0 10px; flex-wrap: wrap; }
+    .pill-btn, .pill-link {
+      display:inline-flex; align-items:center; gap:8px;
+      padding:8px 14px; border-radius:999px; border:1px solid var(--border);
+      background: rgba(15,23,42,0.9); color: var(--text);
+      font-size: 13px; font-weight: 600; cursor: pointer; text-decoration:none;
+    }
+    .pill-btn:hover, .pill-link:hover { border-color: rgba(56,189,248,0.7); }
+    .pill-btn[disabled] { opacity: .45; cursor: not-allowed; }
+    .badge {
+      font-size: 12px; font-weight: 700;
+      color: #020617; background: var(--accent);
+      padding: 2px 8px; border-radius: 999px;
+    }
+
+    .article-tags { margin: 6px 0 12px; }
+    .tag-pill { display:inline-block; font-size:11px; padding:3px 10px; border-radius:999px; border:1px solid var(--border); color:var(--accent); background: rgba(15,23,42,0.9); margin-right:6px; margin-bottom:4px; }
+
+    .article-content { font-size:15px; line-height:1.7; color:#e5e7eb; }
+    .article-content p + p { margin-top:10px; }
+
+    /* medya galerisi */
+    .media-grid { display:grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap:10px; margin-top:14px; }
+    .media-item { border:1px solid var(--border); border-radius:14px; overflow:hidden; background: rgba(15,23,42,0.6); }
+    .media-item img { width:100%; height:220px; object-fit:cover; display:block; }
+    .media-caption { padding:10px 12px; font-size:12px; color: var(--muted); }
+    .media-video { width:100%; height:260px; border:0; display:block; }
+    @media (max-width: 700px) { .media-grid { grid-template-columns: 1fr; } }
+
+    .comments-card { background:var(--card-bg); border-radius:16px; border:1px solid var(--border); padding:16px 18px; box-shadow:0 14px 32px rgba(15,23,42,0.85); margin-top:12px; }
+    .comments-header { display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; }
+    .comments-header h2 { font-size:17px; }
+    .comments-header span { font-size:12px; color:var(--muted); }
+    .comment-list { list-style:none; margin-top:6px; }
+    .comment-item { padding:8px 0; border-bottom:1px solid var(--border); }
+    .comment-item:last-child { border-bottom:none; }
+    .comment-author { font-weight:600; font-size:13px; }
+    .comment-meta { font-size:11px; color:var(--muted); margin-bottom:2px; }
+    .comment-text { font-size:14px; }
+    .empty { font-size:13px; color:var(--muted); }
+
+    .comment-form { margin-top:12px; padding-top:10px; border-top:1px solid var(--border); }
+    .comment-form-field { margin-bottom:8px; }
+    .comment-form textarea { width:100%; min-height:80px; resize:vertical; padding:10px 12px; border-radius:12px; border:1px solid var(--border); background:#020617; color:var(--text); font-size:14px; line-height:1.5; outline:none; transition:border-color .15s ease, box-shadow .15s ease; }
+    .comment-form textarea:focus { border-color: rgba(56,189,248,0.8); box-shadow:0 0 0 1px rgba(56,189,248,0.4); }
+    .comment-submit { padding:8px 16px; border-radius:999px; border:none; background:var(--accent); color:#020617; font-weight:600; font-size:13px; cursor:pointer; box-shadow:0 10px 24px rgba(56,189,248,0.25); }
+    .comment-submit:hover { box-shadow:0 14px 32px rgba(56,189,248,0.35); }
+
+    .login-warning { font-size:13px; color:var(--muted); margin-top:10px; }
+    .login-warning a { color:var(--accent); text-decoration:none; }
+    .login-warning a:hover { text-decoration:underline; }
+
+    .sidebar-card { background:var(--card-bg); border-radius:18px; border:1px solid var(--border); padding:16px 16px 18px; box-shadow:0 16px 36px rgba(15,23,42,0.9); }
+    .sidebar-title { font-size:16px; margin-bottom:10px; }
+    .author-list { list-style:none; }
+    .author-item { display:grid; grid-template-columns:40px minmax(0,1fr); gap:10px; padding:8px 0; border-bottom:1px solid rgba(31,41,55,0.9); }
+    .author-item:last-child { border-bottom:none; }
+    .author-avatar { width:40px; height:40px; border-radius:999px; background: radial-gradient(circle at 30% 0, #38bdf8, #0f172a 70%); }
+    .author-name { font-size:14px; font-weight:500; }
+    .author-bio { font-size:12px; color:var(--muted); }
+
+    @media (max-width: 880px) { .layout { grid-template-columns: 1fr; } }
+
+    /* --- Medya galerisi --- */
+.media-gallery {
+  margin-top: 14px;
+}
+
+.media-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 12px;
+}
+
+.media-card {
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  overflow: hidden;
+  background: rgba(15,23,42,0.6);
+}
+
+.media-thumb {
+  width: 100%;
+  aspect-ratio: 16 / 9;   /* otomatik oran */
+  overflow: hidden;
+}
+
+.media-thumb img,
+.media-thumb iframe {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: cover;      /* otomatik kırp + doldur */
+}
+
+.media-caption {
+  padding: 10px 12px;
+  font-size: 12px;
+  color: var(--muted);
+}
+  </style>
+</head>
+<body>
+<div class="page">
+
+  <div class="topbar">
+    <a href="{% url 'newspaper:home' %}" class="back-link">← Ana sayfaya dön</a>
+    <span>{{ article.published_at|date:"d.m.Y, l" }}</span>
+  </div>
+
+  <div class="hero-image-wrapper">
+    {% if article.image_url %}
+      <img src="{{ article.image_url }}" alt="{{ article.title }}" class="hero-image">
+    {% else %}
+      <div class="hero-placeholder"></div>
+    {% endif %}
+  </div>
+
+  <div class="layout">
+    <section>
+      <article class="article-card">
+        <div class="article-category">{{ article.category.name|default:"Genel" }}</div>
+
+        <h1 class="article-title">{{ article.title }}</h1>
+
+        <div class="article-meta">
+          <span>{{ article.author.full_name }}</span>
+          <span>{{ article.published_at|date:"d.m.Y H:i" }}</span>
+          <span>{{ article.view_count }} görüntülenme</span>
+          <span>Durum: {{ article.get_status_display }}</span>
+        </div>
+
+        <!-- LIKE + SAVE -->
+        <div class="actions">
+          {% if user.is_authenticated %}
+            <form method="post" action="{% url 'newspaper:toggle_like' article.id %}">
+              {% csrf_token %}
+              <button type="submit" class="pill-btn">
+                {% if reacted %}Beğenildi{% else %}Beğen{% endif %}
+                <span class="badge">{{ like_count }}</span>
+              </button>
+            </form>
+
+            <form method="post" action="{% url 'newspaper:toggle_save' article.id %}">
+              {% csrf_token %}
+              <button type="submit" class="pill-btn">
+                {% if saved %}Kaydedildi{% else %}Kaydet{% endif %}
+              </button>
+            </form>
+          {% else %}
+            <a class="pill-link" href="{% url 'login' %}?next={{ request.path }}">
+              Beğen <span class="badge">{{ like_count }}</span>
+            </a>
+            <a class="pill-link" href="{% url 'login' %}?next={{ request.path }}">
+              Kaydet
+            </a>
+          {% endif %}
+        </div>
+
+        <!-- TAGS -->
+        {% if article.tags.all %}
+          <div class="article-tags">
+            {% for tag in article.tags.all %}
+              <span class="tag-pill">#{{ tag.name }}</span>
+            {% endfor %}
+          </div>
+        {% endif %}
+
+        <div class="article-content">
+          {{ article.content|safe }}
+        </div>
+
+        <!-- MEDIA GALLERY -->
+        {% if media_items %}
+          <div class="media-grid">
+            {% for m in media_items %}
+              <div class="media-item">
+                {% if m.media_type == "image" %}
+                  <img src="{{ m.url }}" alt="{{ m.caption|default:article.title }}">
+                {% elif m.media_type == "video" %}
+                  <!-- url youtube watch ise iframe için embed'e çevirmek istersen DB’ye embed link kaydet -->
+                  <iframe class="media-video" src="{{ m.url }}" allowfullscreen></iframe>
+                {% elif m.media_type == "embed" %}
+                  <iframe class="media-video" src="{{ m.url }}" allowfullscreen></iframe>
+                {% endif %}
+
+                {% if m.caption %}
+                  <div class="media-caption">{{ m.caption }}</div>
+                {% endif %}
+              </div>
+            {% endfor %}
+          </div>
+        {% endif %}
+      </article>
+
+      <section class="comments-card">
+        <div class="comments-header">
+          <h2>Yorumlar</h2>
+          <span>{{ comments|length }} yorum</span>
+        </div>
+
+        {% if comments %}
+          <ul class="comment-list">
+            {% for comment in comments %}
+              <li class="comment-item">
+                <div class="comment-author">{{ comment.reader.full_name }}</div>
+                <div class="comment-meta">
+                  {{ comment.created_at|date:"d.m.Y H:i" }}
+                  {% if not comment.is_approved %} • Onay bekliyor{% endif %}
+                </div>
+                <div class="comment-text">{{ comment.content }}</div>
+              </li>
+            {% endfor %}
+          </ul>
+        {% else %}
+          <p class="empty">Bu habere henüz yorum yapılmamış.</p>
+        {% endif %}
+
+        {% if user.is_authenticated %}
+          <form method="post" class="comment-form">
+            {% csrf_token %}
+            {{ form.non_field_errors }}
+            <div class="comment-form-field">{{ form.content }}</div>
+            <button type="submit" class="comment-submit">Yorumu gönder</button>
+          </form>
+        {% else %}
+          <p class="login-warning">
+            Yorum yapmak için
+            <a href="{% url 'login' %}?next={{ request.path }}">giriş yap</a>.
+          </p>
+        {% endif %}
+      </section>
+    </section>
+
+    <aside class="sidebar-card">
+      <h2 class="sidebar-title">Yazarlar</h2>
+      <ul class="author-list">
+        {% for a in authors %}
+          <li class="author-item">
+            <div class="author-avatar"></div>
+            <div>
+              <div class="author-name">{{ a.full_name }}</div>
+              <div class="author-bio">{{ a.bio|default:"Gazete yazarı" }}</div>
+            </div>
+          </li>
+        {% endfor %}
+      </ul>
+    </aside>
+  </div>
+
+</div>
+</body>
+</html>

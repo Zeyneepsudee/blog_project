@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <title>Gazete - Son Haberler</title>
+    <style>
+        :root {
+            --bg: #020617;
+            --card-bg: #020617;
+            --accent: #38bdf8;
+            --accent-soft: rgba(56,189,248,0.16);
+            --text: #e5e7eb;
+            --muted: #9ca3af;
+            --border: #1f2937;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+            background: #020617;
+            color: var(--text);
+        }
+
+        .page {
+            max-width: 1180px;
+            margin: 0 auto;
+            padding: 16px 18px 40px;
+        }
+
+        /* TOP BAR + HEADER + MENU */
+
+        .topbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 13px;
+            color: var(--muted);
+            margin-bottom: 10px;
+        }
+
+        .header {
+            border-bottom: 1px solid var(--border);
+            padding: 12px 0 14px;
+            margin-bottom: 18px;
+        }
+
+        .header-inner {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-family: "Georgia", "Times New Roman", serif;
+            font-size: 26px;
+            letter-spacing: .18em;
+        }
+
+        .logo span { padding-left: .18em; }
+
+        .actions {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            font-size: 12px;
+        }
+
+        .btn-outline {
+            padding: 6px 12px;
+            border-radius: 999px;
+            border: 1px solid var(--border);
+            background: transparent;
+            color: var(--text);
+            cursor: pointer;
+        }
+
+        .btn-primary {
+            padding: 6px 14px;
+            border-radius: 999px;
+            border: none;
+            background: var(--accent);
+            color: #020617;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .nav {
+            margin-top: 10px;
+            display: flex;
+            gap: 18px;
+            font-size: 13px;
+        }
+
+        .nav-link {
+            color: var(--muted);
+            text-decoration: none;
+            text-transform: uppercase;
+            letter-spacing: .12em;
+        }
+
+        .nav-link--active,
+        .nav-link:hover { color: var(--accent); }
+
+        /* HERO + SLIDER + ALT GRID */
+
+        .hero-wrapper {
+            margin-top: 18px;
+            margin-bottom: 20px;
+            position: relative;
+        }
+
+        /* Slider alanı */
+        .hero-slider {
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+            scroll-snap-type: x mandatory;
+        }
+
+        .hero-track {
+            display: flex;
+            gap: 18px;
+        }
+
+        .hero-slide {
+            min-width: 100%;
+            scroll-snap-align: start;
+        }
+
+        .hero-card {
+            display: grid;
+            grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+            gap: 18px;
+            border-radius: 18px;
+            overflow: hidden;
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            box-shadow: 0 18px 40px rgba(15,23,42,0.9);
+        }
+
+        .hero-image {
+        position: relative;
+        max-height: 360px;       /* kartın yüksekliğini sınırla */
+        overflow: hidden;        /* taşan kısmı kırp */
+        }
+
+        .hero-image img,
+        .hero-placeholder {
+        width: 100%;
+        height: 100%;
+        max-height: 360px;       /* görsel en fazla bu kadar yüksek olsun */
+        object-fit: cover;       /* kırparak doldur (bozulma olmasın) */
+        display: block;
+        }
+
+        .hero-placeholder {
+            background: radial-gradient(circle at 20% 0%, #38bdf8 0, transparent 55%),
+                        radial-gradient(circle at 90% 40%, #22c55e 0, transparent 55%),
+                        radial-gradient(circle at 10% 90%, #f97316 0, transparent 50%);
+        }
+
+        .hero-badge {
+            position: absolute;
+            left: 14px;
+            top: 14px;
+            font-size: 11px;
+            padding: 4px 10px;
+            border-radius: 999px;
+            background: rgba(15,23,42,0.85);
+            border: 1px solid rgba(148,163,184,0.8);
+        }
+
+        .hero-content {
+            padding: 18px 18px 18px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .hero-category {
+            display: inline-block;
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: .12em;
+            padding: 4px 10px;
+            border-radius: 999px;
+            background: var(--accent-soft);
+            color: var(--accent);
+        }
+
+        .hero-title a {
+            font-size: 24px;
+            font-weight: 600;
+            line-height: 1.3;
+            color: var(--text);
+            text-decoration: none;
+        }
+
+        .hero-title a:hover { text-decoration: underline; }
+
+        .hero-meta {
+            font-size: 13px;
+            color: var(--muted);
+        }
+
+        .hero-meta span + span::before {
+            content: "•";
+            margin: 0 6px;
+            color: #4b5563;
+        }
+
+        .hero-summary {
+            font-size: 14px;
+            color: #e5e7eb;
+        }
+
+        /* Slider okları */
+
+        .hero-arrow {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 32px;
+            height: 32px;
+            border-radius: 999px;
+            border: 1px solid var(--border);
+            background: rgba(15,23,42,0.9);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-size: 18px;
+            color: var(--text);
+            backdrop-filter: blur(8px);
+            z-index: 10;
+        }
+
+        .hero-arrow--left { left: 18px; }
+        .hero-arrow--right { right: 18px; }
+
+        .hero-arrow:hover {
+            border-color: rgba(56,189,248,0.8);
+            color: var(--accent);
+        }
+
+        @media (max-width: 880px) {
+            .hero-card {
+                grid-template-columns: minmax(0, 1fr);
+            }
+            .hero-arrow {
+                display: none;
+            }
+        }
+
+        /* ALT GRID – FOTOĞRAFLI KARTLAR */
+
+        .grid-title {
+            font-size: 14px;
+            text-transform: uppercase;
+            letter-spacing: .14em;
+            color: var(--muted);
+            margin: 6px 2px 10px;
+        }
+
+        .cards-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 18px;
+        }
+
+        .card {
+            background: var(--card-bg);
+            border-radius: 16px;
+            overflow: hidden;
+            border: 1px solid var(--border);
+            box-shadow: 0 12px 28px rgba(15,23,42,0.85);
+            display: flex;
+            flex-direction: column;
+            transition: transform .15s ease, box-shadow .15s ease, border-color .15s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 18px 36px rgba(15,23,42,0.95);
+            border-color: rgba(56,189,248,0.6);
+        }
+
+        .card img,
+        .card-placeholder {
+            width: 100%;
+            height: 150px;
+            object-fit: cover;
+            display: block;
+        }
+
+        .card-placeholder {
+            background: radial-gradient(circle at 30% 0%, #38bdf8 0, transparent 55%),
+                        radial-gradient(circle at 90% 50%, #22c55e 0, transparent 55%);
+        }
+
+        .card-body {
+            padding: 12px 14px 14px;
+        }
+
+        .card-category {
+            font-size: 11px;
+            color: var(--muted);
+            text-transform: uppercase;
+            letter-spacing: .12em;
+            margin-bottom: 4px;
+        }
+
+        .card-title a {
+            font-size: 15px;
+            font-weight: 500;
+            color: var(--text);
+            text-decoration: none;
+        }
+
+        .card-title a:hover { text-decoration: underline; }
+
+        .card-meta {
+            font-size: 11px;
+            color: var(--muted);
+            margin-top: 6px;
+        }
+
+        .card-meta span + span::before {
+            content: "•";
+            margin: 0 4px;
+            color: #4b5563;
+        }
+
+        .card-summary {
+            margin-top: 6px;
+            font-size: 13px;
+            color: #e5e7eb;
+        }
+
+        @media (max-width: 640px) {
+            .header-inner { flex-direction: column; align-items: flex-start; gap: 6px; }
+            .nav { flex-wrap: wrap; gap: 14px; }
+        }
+    </style>
+</head>
+<body>
+<div class="page">
+
+    <!-- ÜST ÇUBUK -->
+    <div class="topbar">
+        <div>{% now "d F Y, l" %}</div>
+    </div>
+
+    <!-- LOGO + MENÜ -->
+    <header class="header">
+        <div class="header-inner">
+            <div class="logo"><span>Gazete</span></div>
+               <div class="actions">
+    {% if user.is_authenticated %}
+        <a href="{% url 'newspaper:profile' %}"
+           style="font-size: 12px; color: var(--muted); margin-right: 8px; text-decoration: none;">
+            {{ user.username }}
+        </a>
+        <a href="{% url 'newspaper:subscribe' %}" class="btn-primary">Abone ol</a>
+        <a href="{% url 'logout' %}" class="btn-outline">Çıkış yap</a>
+    {% else %}
+        <a href="{% url 'login' %}" class="btn-outline">Giriş yap</a>
+        <a href="{% url 'newspaper:subscribe' %}" class="btn-primary">Abone ol</a>
+    {% endif %}
+</div>
+            </div>
+
+        <nav class="nav">
+            <a href="{% url 'newspaper:home' %}"
+               class="nav-link {% if not active_category %}nav-link--active{% endif %}">
+                TÜMÜ
+            </a>
+            {% for cat in categories %}
+                <a href="?category={{ cat.id }}"
+                   class="nav-link {% if active_category == cat.id|stringformat:'s' %}nav-link--active{% endif %}">
+                    {{ cat.name|upper }}
+                </a>
+            {% endfor %}
+        </nav>
+    </header>
+
+    <!-- HERO HABERLER (SLIDER) -->
+    <main>
+        <section class="hero-wrapper">
+            {% if featured_articles %}
+                <!-- Ok butonları -->
+                <div class="hero-arrow hero-arrow--left" onclick="heroSlide(-1)">‹</div>
+                <div class="hero-arrow hero-arrow--right" onclick="heroSlide(1)">›</div>
+
+                <div class="hero-slider" id="hero-slider">
+                    <div class="hero-track" id="hero-track">
+                        {% for article in featured_articles %}
+                            <article class="hero-card hero-slide">
+                                <div class="hero-image">
+                                    {% if article.image_url %}
+                                        <img src="{{ article.image_url }}" alt="{{ article.title }}">
+                                    {% else %}
+                                        <div class="hero-placeholder"></div>
+                                    {% endif %}
+                                    <div class="hero-badge">ÖNE ÇIKAN HABER</div>
+                                </div>
+                                <div class="hero-content">
+                                    <div class="hero-category">
+                                        {{ article.category.name|default:"Genel" }}
+                                    </div>
+                                    <h1 class="hero-title">
+                                        <a href="{% url 'newspaper:article_detail' article.pk %}">
+                                            {{ article.title }}
+                                        </a>
+                                    </h1>
+                                    <div class="hero-meta">
+                                        <span>{{ article.author.full_name }}</span>
+                                        <span>{{ article.published_at|date:"d.m.Y H:i" }}</span>
+                                        <span>{{ article.view_count }} görüntülenme</span>
+                                    </div>
+                                    <p class="hero-summary">
+                                        {{ article.summary|default:article.content|truncatechars:220 }}
+                                    </p>
+                                </div>
+                            </article>
+                        {% endfor %}
+                    </div>
+                </div>
+            {% else %}
+                <p>Henüz yayınlanmış haber yok.</p>
+            {% endif %}
+        </section>
+
+        <!-- ALTTA FOTOĞRAFLI KARTLAR -->
+        {% if articles %}
+            <h2 class="grid-title">DİĞER HABERLER</h2>
+            <section class="cards-grid">
+                {% for article in articles %}
+                    <article class="card">
+                        {% if article.image_url %}
+                            <img src="{{ article.image_url }}" alt="{{ article.title }}">
+                        {% else %}
+                            <div class="card-placeholder"></div>
+                        {% endif %}
+                        <div class="card-body">
+                            <div class="card-category">
+                                {{ article.category.name|default:"Genel" }}
+                            </div>
+                            <h3 class="card-title">
+                                <a href="{% url 'newspaper:article_detail' article.pk %}">
+                                    {{ article.title }}
+                                </a>
+                            </h3>
+                            <div class="card-meta">
+                                <span>{{ article.author.full_name }}</span>
+                                <span>{{ article.published_at|date:"d.m.Y" }}</span>
+                            </div>
+                            <p class="card-summary">
+                                {{ article.summary|default:article.content|truncatechars:120 }}
+                            </p>
+                        </div>
+                    </article>
+                {% endfor %}
+            </section>
+        {% endif %}
+    </main>
+
+</div>
+
+<!-- Basit slider JS'i -->
+<script>
+(function () {
+    const slider = document.getElementById('hero-slider');
+    const track  = document.getElementById('hero-track');
+    if (!slider || !track) return;
+
+    const slides = track.querySelectorAll('.hero-slide');
+    if (!slides.length) return;
+
+    let index = 0;
+
+    window.heroSlide = function (dir) {
+        if (!slides.length) return;
+        index = (index + dir + slides.length) % slides.length;
+        const target = slides[index];
+        slider.scrollTo({
+            left: target.offsetLeft,
+            behavior: 'smooth'
+        });
+    };
+})();
+</script>
+</body>
+</html>
